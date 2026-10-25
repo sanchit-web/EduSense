@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --import tsx --test src/recommendations/*.test.ts",
     "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],

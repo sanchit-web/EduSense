@@ -8,6 +8,7 @@ import studentRoutes from "./student/student.routes.js";
 import academicRoutes from "./student/academic.routes.js";
 import courseRoutes from "./student/course.routes.js";
 import enrollmentRoutes from "./student/enrollment.routes.js";
+import recommendationRoutes from "./recommendations/recommendation.routes.js";
 
 const app = express();
 const PORT = 5000;
@@ -20,6 +21,7 @@ app.use("/api/student", studentRoutes);
 app.use("/api/student", academicRoutes);
 app.use("/api/student", courseRoutes);
 app.use("/api/student", enrollmentRoutes);
+app.use("/api/student/recommendations", recommendationRoutes);
 
 app.get("/health", async (_req, res) => {
   try {
