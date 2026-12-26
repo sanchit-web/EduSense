@@ -1,26 +1,129 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fc;
+  --foreground: #171b2d;
+  --muted: #858ba1;
+  --primary: #6558e8;
+  --border: #eceef4;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background: #fff;
+  border-right: 1px solid var(--border);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #777e94;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.nav-item:hover,
+.nav-active {
+  background: #f0efff;
+  color: var(--primary);
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 21px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.metric-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(25, 30, 70, 0.05);
+}
+
+.metric-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 19px;
+}
+
+.chart-bar {
+  flex: 1;
+  border-radius: 5px 5px 0 0;
+  background: #e8e6ff;
+  min-width: 12px;
+}
+
+.chart-bar.active {
+  background: var(--primary);
+}
+
+.recommendation-item {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recommendation-item:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 75px;
+    flex-shrink: 0;
+  }
+
+  .sidebar .nav-label,
+  .sidebar .brand-name,
+  .sidebar .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar .nav-item {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+
+  .dashboard-main {
+    padding: 22px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    display: none;
+  }
+
+  .dashboard-main {
+    padding: 16px !important;
+  }
 }

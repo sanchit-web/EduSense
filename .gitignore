@@ -41,3 +41,9 @@ server/academic.json
 server/cookies.txt
 server/login.json
 server/profile.json
+# OULAD raw dataset
+ml-service/datasets/raw/
+
+# WSL Python environment
+ml-service/.venv-wsl/
+

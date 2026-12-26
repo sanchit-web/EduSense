@@ -3,6 +3,7 @@ import type { Response } from "express";
 import prisma from "../lib/prisma.js";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 import { generateRecommendations } from "./recommendation.service.js";
+import { generateLLMRecommendations } from "./llm-recommendation.service.js";
 
 export async function getRecommendations(
   req: AuthenticatedRequest,
@@ -70,14 +71,45 @@ export async function getRecommendations(
       });
     }
 
-    const recommendations = generateRecommendations(
-  academicRecord,
-  latestPrediction?.riskLevel ?? null
-);
+    const riskLevel = latestPrediction?.riskLevel ?? null;
+
+    // Deterministic recommendations are always available as a fallback.
+    const fallbackRecommendations = generateRecommendations(
+      academicRecord,
+      riskLevel
+    );
+
+    let recommendations = fallbackRecommendations;
+    let recommendationSource: "llm" | "rules" = "rules";
+
+    try {
+      const explanation = latestPrediction?.explanation;
+      const explanations = Array.isArray(explanation)
+        ? explanation.filter(
+            (item): item is string => typeof item === "string"
+          )
+        : typeof explanation === "string"
+          ? [explanation]
+          : [];
+
+      recommendations = await generateLLMRecommendations({
+        academic: academicRecord,
+        riskLevel,
+        explanations,
+      });
+
+      recommendationSource = "llm";
+    } catch (error) {
+      console.error(
+        "LLM recommendations unavailable; using deterministic fallback:",
+        error instanceof Error ? error.message : "Unknown error"
+      );
+    }
 
     return res.json({
-      riskLevel: latestPrediction?.riskLevel ?? null,
+      riskLevel,
       recommendations,
+      recommendationSource,
       generatedAt: new Date().toISOString(),
     });
   } catch (error) {
