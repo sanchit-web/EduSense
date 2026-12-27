@@ -47,3 +47,6 @@ ml-service/datasets/raw/
 # WSL Python environment
 ml-service/.venv-wsl/
 
+
+# Generated OULAD datasets
+ml-service/datasets/processed/
