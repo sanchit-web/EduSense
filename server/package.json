@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "test": "node --import tsx --test src/recommendations/*.test.ts",
-    "postinstall": "prisma skills sync || exit 0"
+    "postinstall": "prisma skills sync || exit 0",
+    "build": "tsc",
+    "start": "node dist/src/index.js"
   },
   "keywords": [],
   "author": "",
