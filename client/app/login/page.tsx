@@ -122,6 +122,15 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
+          <p className="mt-6 text-center text-sm text-[#858ba1]">
+  Don't have an account?{" "}
+  <Link
+    href="/register"
+    className="font-semibold text-[#6558e8] hover:underline"
+  >
+    Create account
+  </Link>
+</p>
         </div>
 
         <p className="mt-6 text-center text-xs text-[#9298aa]">

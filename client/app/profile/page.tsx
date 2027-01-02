@@ -27,6 +27,7 @@ function ProfileContent() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
 
+  const [studentId, setStudentId] = useState("");
   const [gender, setGender] = useState("");
   const [age, setAge] = useState("");
   const [learningStyle, setLearningStyle] = useState("");
@@ -42,31 +43,43 @@ function ProfileContent() {
 
     try {
       const auth = await apiRequest<{ user: User }>("/api/auth/me");
-
       setUser(auth.user);
 
-      const response = await apiRequest<{
-        studentProfile: StudentProfile;
-      }>(`/api/student/profile/${auth.user.id}`);
+      try {
+        const response = await apiRequest<{
+          studentProfile: StudentProfile;
+        }>(`/api/student/profile/${auth.user.id}`);
 
-      const studentProfile = response.studentProfile;
+        const studentProfile = response.studentProfile;
 
-      setProfile(studentProfile);
-      setGender(
-        studentProfile.gender !== null
-          ? String(studentProfile.gender)
-          : ""
-      );
-      setAge(
-        studentProfile.age !== null
-          ? String(studentProfile.age)
-          : ""
-      );
-      setLearningStyle(
-        studentProfile.learningStyle !== null
-          ? String(studentProfile.learningStyle)
-          : ""
-      );
+        setProfile(studentProfile);
+        setStudentId(studentProfile.studentId);
+        setGender(
+          studentProfile.gender !== null
+            ? String(studentProfile.gender)
+            : ""
+        );
+        setAge(
+          studentProfile.age !== null
+            ? String(studentProfile.age)
+            : ""
+        );
+        setLearningStyle(
+          studentProfile.learningStyle !== null
+            ? String(studentProfile.learningStyle)
+            : ""
+        );
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("404")) {
+          setProfile(null);
+          setStudentId("");
+          setGender("");
+          setAge("");
+          setLearningStyle("");
+        } else {
+          throw err;
+        }
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -82,14 +95,21 @@ function ProfileContent() {
     void loadProfile();
   }, [loadProfile]);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     setError("");
     setSuccess("");
 
-    if (gender === "" || age === "" || learningStyle === "") {
-      setError("Please complete all three profile fields.");
+    if (
+      studentId.trim() === "" ||
+      gender === "" ||
+      age === "" ||
+      learningStyle === ""
+    ) {
+      setError("Please complete all required profile fields.");
       return;
     }
 
@@ -119,25 +139,33 @@ function ProfileContent() {
     setSaving(true);
 
     try {
+      const body = {
+        studentId: studentId.trim(),
+        gender: genderValue,
+        age: ageValue,
+        learningStyle: learningStyleValue,
+      };
+
       const response = await apiRequest<{
         message: string;
         studentProfile: StudentProfile;
       }>("/api/student/profile", {
-        method: "PATCH",
-        body: {
-          gender: genderValue,
-          age: ageValue,
-          learningStyle: learningStyleValue,
-        },
+        method: profile ? "PATCH" : "POST",
+        body,
       });
 
       setProfile(response.studentProfile);
-      setSuccess("Your profile has been updated successfully.");
+      setStudentId(response.studentProfile.studentId);
+      setSuccess(
+        profile
+          ? "Your profile has been updated successfully."
+          : "Your student profile has been created successfully."
+      );
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to update your profile."
+          : "Unable to save your profile."
       );
     } finally {
       setSaving(false);
@@ -167,7 +195,9 @@ function ProfileContent() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f7f8fc]">
-        <p className="text-sm text-[#9298aa]">Loading your profile...</p>
+        <p className="text-sm text-[#9298aa]">
+          Loading your profile...
+        </p>
       </div>
     );
   }
@@ -257,6 +287,18 @@ function ProfileContent() {
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <label className="block text-sm font-medium text-[#555b70]">
+                Student ID
+                <input
+                  type="text"
+                  value={studentId}
+                  onChange={(event) => setStudentId(event.target.value)}
+                  placeholder="Enter your student ID"
+                  required
+                  className={inputClass}
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-[#555b70]">
                 Gender Category
                 <select
                   value={gender}
@@ -312,22 +354,29 @@ function ProfileContent() {
             <div className="mt-7 flex flex-wrap gap-3">
               <button
                 type="submit"
-                disabled={saving || !profile}
+                disabled={saving}
                 className="rounded-xl bg-[#6558e8] px-6 py-3 text-sm font-semibold text-white hover:bg-[#5548d0] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {saving ? "Saving..." : "Save Profile"}
+                {saving
+                  ? "Saving..."
+                  : profile
+                    ? "Update Profile"
+                    : "Create Profile"}
               </button>
 
               <button
                 type="button"
                 onClick={() => {
+                  setStudentId(profile?.studentId ?? "");
                   setGender(
-                    profile?.gender !== null && profile?.gender !== undefined
+                    profile?.gender !== null &&
+                      profile?.gender !== undefined
                       ? String(profile.gender)
                       : ""
                   );
                   setAge(
-                    profile?.age !== null && profile?.age !== undefined
+                    profile?.age !== null &&
+                      profile?.age !== undefined
                       ? String(profile.age)
                       : ""
                   );
